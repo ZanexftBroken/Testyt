@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Made with Love - Delivery Form</title>
+    <link href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff6b81; /* Love Pink */
+            --bg-color: #fff0f3;
+            --text-color: #2f3542;
+        }
+
+        body {
+            font-family: 'Padauk', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(255, 107, 129, 0.2);
+            width: 100%;
+            max-width: 500px;
+            border-top: 5px solid var(--primary-color);
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .heart-icon {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-family: 'Padauk', sans-serif;
+            transition: 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #ff4757;
+            transform: translateY(-2px);
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Made with Love <span class="heart-icon">❤️</span></h2>
+    <p style="text-align:center; color:#666;">Delivery Order ဖြည့်သွင်းရန်</p>
+
+    <form id="deliveryForm">
+        <div class="form-group">
+            <label>⛔️ လက်ခံသူအမည်</label>
+            <input type="text" id="name" placeholder="ဥပမာ - Hnin Sandar Win" required>
+        </div>
+
+        <div class="form-group">
+            <label>⛔️ ဖုန်းနံပါတ်</label>
+            <input type="tel" id="phone" placeholder="09xxxxxxxxx" required>
+        </div>
+
+        <div class="form-group">
+            <label>⛔️ လိပ်စာအပြည့်အစုံ (Postal Code ပါ)</label>
+            <textarea id="address" rows="3" placeholder="Postal Code, မြို့, လမ်း, အခန်းနံပါတ်" required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>⛔️ ကိတ် / ပန်းစည်းပေါ် ရေးလိုသောစာ</label>
+            <input type="text" id="cakeMessage" placeholder="Welcome new year together with you❤️">
+        </div>
+
+        <div class="form-group" style="display: flex; gap: 10px;">
+            <div style="flex: 1;">
+                <label>⛔️ ပို့ဆောင်မည့်နေ့</label>
+                <input type="date" id="date" required>
+            </div>
+            <div style="flex: 1;">
+                <label>⛔️ အချိန်</label>
+                <input type="time" id="time" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>🛍️ မှာယူထားသော ပစ္စည်းစာရင်း & စျေးနှုန်း</label>
+            <textarea id="orderDetails" rows="4" placeholder="16cm Vanilla cake - 4000¥..."></textarea>
+        </div>
+
+        <button type="submit" id="submitBtn">Order တင်ရန်</button>
+    </form>
+    
+    <div class="footer-note">
+        Cool Chips Delivery System
+    </div>
+</div>
+
+<script type="module">
+  // Import Firebase from CDN
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyArgX3vs0WgtQFuCft0IgLeE20rVJlUmEg",
+    authDomain: "floral-f9e53.firebaseapp.com",
+    projectId: "floral-f9e53",
+    storageBucket: "floral-f9e53.firebasestorage.app",
+    messagingSenderId: "471381377866",
+    appId: "1:471381377866:web:830c171c58c06904e7f7b3",
+    measurementId: "G-QPG84K08SG"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // Handle Form Submit
+  document.getElementById('deliveryForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.innerText = "Order တင်နေပါသည်...";
+      submitBtn.disabled = true;
+
+      // Get values from inputs
+      const orderData = {
+          receiverName: document.getElementById('name').value,
+          phone: document.getElementById('phone').value,
+          address: document.getElementById('address').value,
+          cakeMessage: document.getElementById('cakeMessage').value,
+          deliveryDate: document.getElementById('date').value,
+          deliveryTime: document.getElementById('time').value,
+          orderDetails: document.getElementById('orderDetails').value,
+          timestamp: new Date()
+      };
+
+      try {
+          // Add data to 'orders' collection in Firestore
+          const docRef = await addDoc(collection(db, "orders"), orderData);
+          console.log("Document written with ID: ", docRef.id);
+          
+          alert("Order တင်ခြင်း အောင်မြင်ပါသည်။ ကျေးဇူးတင်ပါသည်! ❤️");
+          document.getElementById('deliveryForm').reset(); // Clear form
+      } catch (e) {
+          console.error("Error adding document: ", e);
+          alert("Error: Order တင်မရပါ။ ပြန်ကြိုးစားပေးပါ။\n" + e.message);
+      } finally {
+          submitBtn.innerText = "Order တင်ရန်";
+          submitBtn.disabled = false;
+      }
+  });
+</script>
+
+</body>
+</html>
